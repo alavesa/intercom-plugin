@@ -100,6 +100,7 @@ public final class IntercomPlugin extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(dialog, this);
         getServer().getPluginManager().registerEvents(delivery, this);
+        fi.alavesa.intercom.pack.PackCombinerHook.bridgeStatus(this, PackDelivery.PACK_ID);
         getServer().getPluginManager().registerEvents(microphones, this);
         microphones.refreshAll();
         new AnnounceCommand(this).register();

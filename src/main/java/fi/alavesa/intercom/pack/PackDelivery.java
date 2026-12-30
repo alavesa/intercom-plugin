@@ -96,6 +96,8 @@ public final class PackDelivery implements Listener {
             effective = Settings.Delivery.NONE;
             return; // no pack was written; the build already said why
         }
+        PackCombinerHook.register("Intercom", zip.toPath(), 320);
+        PackCombinerHook.updated("Intercom", true);
         if (cfg.delivery() == Settings.Delivery.SAME_PORT || cfg.delivery() == Settings.Delivery.AUTO) {
             SamePortHttp h = new SamePortHttp(Bukkit.getServer(), "intercom", path -> zip);
             String problem = h.install();
@@ -109,7 +111,9 @@ public final class PackDelivery implements Listener {
                 effective = Settings.Delivery.HTTP;
             }
         }
-        if (effective == Settings.Delivery.HTTP) {
+        if (effective == Settings.Delivery.HTTP && PackCombinerHook.present()) {
+            log.info("PackCombiner is installed: Intercom opens no pack port of its own (resourcepack.http.port " + cfg.httpPort() + " stays closed).");
+        } else if (effective == Settings.Delivery.HTTP) {
             try {
                 http = new PackHttpServer(cfg.httpBind(), cfg.httpPort());
                 http.serve(Files.readAllBytes(zip.toPath()), sha1);
@@ -164,6 +168,7 @@ public final class PackDelivery implements Listener {
     }
 
     public void stop() {
+        PackCombinerHook.unregister("Intercom");
         if (http != null) http.stop();
         http = null;
         if (samePort != null) samePort.uninstall();
@@ -250,6 +255,7 @@ public final class PackDelivery implements Listener {
     /** @return false when no pack can be sent (delivery none, no pack, no URL) */
     public boolean send(Player player) {
         if (effective == Settings.Delivery.NONE || servedSha1.isEmpty() || !player.isOnline()) return false;
+        if (PackCombinerHook.handlingDelivery()) return true;   // PackCombiner sends the one combined pack; checked at send time so a failed combiner falls back to this
         URI uri = uri(player);
         if (uri == null) return false;
         sent.add(player.getUniqueId());

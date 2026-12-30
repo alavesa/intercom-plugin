@@ -7,7 +7,7 @@ author: Piia Alavesa
 load: POSTWORLD
 # Nothing is required. LuckPerms (or any permission plugin) is used through the normal Bukkit permission checks.
 # The others are listed so that their resource packs exist before this plugin merges the text shader on top.
-softdepend: [LuckPerms, SCP079, IdCards, Radio, SuperbVehicles, CCTV]
+softdepend: [LuckPerms, SCP079, IdCards, Radio, SuperbVehicles, CCTV, PackCombiner]
 
 # /announce (aliases /pa, /intercom) is registered in code through Paper's Brigadier API (see AnnounceCommand).
 
